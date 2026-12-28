@@ -2,35 +2,39 @@
 
 Run an international shipment through programmable escrow from loading dock to dispute.
 
-**In development.** This initial commit contains the product brief and an executable [Tevm](https://github.com/evmts/tevm) smoke test. The experience described below is the build target.
+This development build uses synthetic inputs and local Tevm execution. No wallet, API key or external blockchain is required. The simulation cannot move real funds. See the [engineering brief](BUILD.md) for the original goals.
 
-## The first minute
+## Trace a shipment payout
 
-A refrigerated shipment is delayed at sea. Replay the signed-off milestones as simulated actors, inspect the temperature record and decide whether a partial refund or a replacement is due.
+1. Select the second lot and inspect its readings on the timeline.
+2. Open the event log and select a receipt. Compare carrier release, buyer credit and remaining escrow.
+3. Return to the timeline from the receipt and check the selected event against the lot.
 
-## Run the engine check
+Choose **Find** or press **Ctrl+K** or **⌘K** for the field guide. Search for a control on the current screen and use the arrow keys and Enter to focus it. Focusing a control leaves the decision to activate it with you. Escape closes the guide.
 
-Use Node.js 24 and npm 11 in a fresh checkout. Installing dependencies requires network access. The test runs locally without a wallet, RPC endpoint, login or API key.
+## Run locally
+
+Use Node.js 24, npm 11 and a modern Chromium browser. Install the pinned dependencies with network access and start the local server.
 
 ```sh
 npm ci --ignore-scripts
-npm test
+npm run build
+npm start
 ```
 
-Expect one passing test. In one Tevm client a contract returns 42. A second client has no contract at that address. Replacing the first contract with reverting bytecode must make the call reject. See [the runnable example](test/baseline.test.mjs).
+Open http://127.0.0.1:4173 in your browser. Keep the server running while you explore. Stop it with Ctrl+C.
 
-Keep the lockfile and the pinned Tevm, EthereumJS and viem versions together. If an import fails after dependencies change, restore the committed manifests and run a clean `npm ci --ignore-scripts`. Removing `node_modules` cleans up the install. This initial check saves no user state.
+## Reproduce the checks
 
-## Product scope
+```sh
+npx playwright install chromium
+npm run verify
+```
 
-Build contract-backed purchase orders, staged releases, modeled attestations and a dispute window. Provide connected buyer, carrier, inspector and arbitrator workspaces. Use Tevm logs as the shipment record and a local event generator for telemetry. Handle late evidence, partial lots, attachments by reference and printable settlements.
+Verification runs the Tevm tests, builds the app and exercises the main workflow and keyboard navigation in Chromium at desktop and mobile widths. Use a clean checkout and an available local port for the server.
 
-## Interaction design
+## Local data and upgrades
 
-A harbor operations map and physical manifest with a scrubber that connects sensor readings to the exact settlement event.
+Use a separate browser profile for experiments. Export work you want to keep before updating. Try an existing file in a fresh profile before replacing saved state. To start over, clear site data for this origin. This also removes other demos’ local data if you run them on the same origin. Use separate ports for independent sessions.
 
-## Acceptance scenarios
-
-Run a multi-container order with one damaged lot. Prove payouts plus remaining escrow equal deposits. Test duplicate scans, late arrivals, wrong roles, partial refunds and a reload during arbitration. Changing a temperature reading must change only the affected lot.
-
-Read the [engineering brief](BUILD.md) for milestones and release criteria. This is a simulated environment for local fixtures. Never supply keys, personal data or funds.
+This is a local simulation with modeled inputs. Independent release testing and production deployment remain open.
